@@ -1,8 +1,9 @@
 #pragma once
 
 #include "event.hpp"
-#include "file_storage.hpp"
+#include "event_storage.hpp"
 
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -14,7 +15,7 @@ struct Filter final {
 
 class Planner final {
 public:
-    explicit Planner(FileStorage storage);
+    explicit Planner(std::unique_ptr<EventStorage> storage);
 
     EventId add(Event event);
     void edit(EventId id, Event event);
@@ -25,6 +26,6 @@ public:
 private:
     void commit(EventCatalog&& next);
 
-    FileStorage storage_;
+    std::unique_ptr<EventStorage> storage_;
     EventCatalog events_;
 };

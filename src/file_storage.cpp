@@ -86,7 +86,7 @@ EventCatalog FileStorage::load() const {
     return EventCatalog{std::move(events), lastId};
 }
 
-void FileStorage::save(const EventCatalog& events) const {
+void FileStorage::save(const EventCatalog& events) {
     auto temporaryPath = path_;
     temporaryPath += ".tmp";
     std::ofstream output{temporaryPath, std::ios::binary};

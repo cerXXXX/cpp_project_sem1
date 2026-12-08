@@ -2,11 +2,17 @@
 #include "catalog.hpp"
 
 #include <algorithm>
+#include <stdexcept>
 #include <tuple>
 #include <utility>
 
-Planner::Planner(FileStorage storage)
-    : storage_(std::move(storage)), events_(storage_.load()) {}
+Planner::Planner(std::unique_ptr<EventStorage> storage)
+    : storage_(std::move(storage)) {
+    if (!storage_) {
+        throw std::invalid_argument("Планировщику требуется хранилище событий.");
+    }
+    events_ = storage_->load();
+}
 
 EventId Planner::add(Event event) {
     validate(event);
@@ -47,6 +53,6 @@ std::vector<Event> Planner::list(const Filter& filter) const {
 }
 
 void Planner::commit(EventCatalog&& next) {
-    storage_.save(next);
+    storage_->save(next);
     events_ = std::move(next);
 }
