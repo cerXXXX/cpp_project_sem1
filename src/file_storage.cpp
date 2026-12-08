@@ -35,26 +35,6 @@ static Event readEvent(const std::string& line) {
     return event;
 }
 
-class FileStorage::TemporaryFile final {
-public:
-    explicit TemporaryFile(const std::filesystem::path& destination) : path{destination} {
-        path += ".tmp";
-    }
-
-    ~TemporaryFile() {
-        if (opened) {
-            std::error_code error;
-            std::filesystem::remove(path, error);
-        }
-    }
-
-    TemporaryFile(const TemporaryFile&) = delete;
-    TemporaryFile& operator=(const TemporaryFile&) = delete;
-
-    std::filesystem::path path;
-    bool opened = false;
-};
-
 FileStorage::FileStorage(std::filesystem::path path) : path_(std::move(path)) {
     auto lockPath = path_;
     lockPath += ".lock";
@@ -107,28 +87,37 @@ EventCatalog FileStorage::load() const {
 }
 
 void FileStorage::save(const EventCatalog& events) const {
-    TemporaryFile temporary{path_};
-    std::ofstream output{temporary.path, std::ios::binary};
+    auto temporaryPath = path_;
+    temporaryPath += ".tmp";
+    std::ofstream output{temporaryPath, std::ios::binary};
     if (!output) {
         throw std::runtime_error("Не удалось открыть временный файл для записи.");
     }
-    temporary.opened = true;
-    output << "SEMESTER 1 " << events.lastId() << '\n';
-    for (const auto& event : events.items()) {
-        output << event.id << ' ' << static_cast<int>(event.type) << ' '
-               << static_cast<int>(event.priority) << ' ' << formatDate(event.date) << ' '
-               << (event.time ? formatTime(*event.time) : "-") << ' '
-               << std::quoted(event.title) << '\n';
-    }
-    output.close();
-    if (!output) {
-        throw std::runtime_error("Не удалось записать данные во временный файл.");
-    }
 
-    std::error_code error;
-    std::filesystem::rename(temporary.path, path_, error);
-    if (error) {
-        throw std::runtime_error("Не удалось заменить events.txt.");
+    try {
+        output << "SEMESTER 1 " << events.lastId() << '\n';
+        for (const auto& event : events.items()) {
+            output << event.id << ' ' << static_cast<int>(event.type) << ' '
+                   << static_cast<int>(event.priority) << ' ' << formatDate(event.date) << ' '
+                   << (event.time ? formatTime(*event.time) : "-") << ' '
+                   << std::quoted(event.title) << '\n';
+        }
+        output.close();
+        if (!output) {
+            throw std::runtime_error("Не удалось записать данные во временный файл.");
+        }
+
+        std::error_code error;
+        std::filesystem::rename(temporaryPath, path_, error);
+        if (error) {
+            throw std::runtime_error("Не удалось заменить events.txt.");
+        }
+    } catch (...) {
+        if (output.is_open()) {
+            output.close();
+        }
+        std::error_code ignored;
+        std::filesystem::remove(temporaryPath, ignored);
+        throw;
     }
-    temporary.opened = false;
 }

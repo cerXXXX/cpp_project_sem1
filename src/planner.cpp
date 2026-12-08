@@ -5,8 +5,8 @@
 #include <tuple>
 #include <utility>
 
-Planner::Planner(std::unique_ptr<Storage> storage)
-    : storage_(std::move(storage)), events_(storage_->load()) {}
+Planner::Planner(FileStorage storage)
+    : storage_(std::move(storage)), events_(storage_.load()) {}
 
 EventId Planner::add(Event event) {
     validate(event);
@@ -47,6 +47,6 @@ std::vector<Event> Planner::list(const Filter& filter) const {
 }
 
 void Planner::commit(EventCatalog&& next) {
-    storage_->save(next);
+    storage_.save(next);
     events_ = std::move(next);
 }

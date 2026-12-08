@@ -62,3 +62,5 @@ private:
     std::vector<Item> items_;
     EventId lastId_ = 0;
 };
+
+using EventCatalog = Catalog<Event>;

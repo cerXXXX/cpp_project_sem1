@@ -1,21 +1,19 @@
 #pragma once
 
-#include "storage.hpp"
+#include "catalog.hpp"
 
 #include <cstdio>
 #include <filesystem>
 #include <memory>
 
-class FileStorage final : public Storage {
+class FileStorage final {
 public:
     explicit FileStorage(std::filesystem::path path);
 
-    EventCatalog load() const override;
-    void save(const EventCatalog& events) const override;
+    EventCatalog load() const;
+    void save(const EventCatalog& events) const;
 
 private:
-    class TemporaryFile;
-
     bool lockFile(const std::filesystem::path& path);
 
     std::filesystem::path path_;
