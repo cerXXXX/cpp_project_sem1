@@ -3,6 +3,8 @@ project(semester_planner LANGUAGES CXX)
 
 add_library(semester_planner STATIC
     src/event.cpp
+    src/file_storage.cpp
+    src/planner.cpp
 )
 
 target_compile_features(semester_planner PRIVATE cxx_std_20)
