@@ -1,7 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
 project(semester_planner LANGUAGES CXX)
 
-add_library(semester_planner STATIC
+add_executable(semester_planner
+    src/main.cpp
+    src/console.cpp
     src/event.cpp
     src/file_storage.cpp
     src/planner.cpp
