@@ -1,0 +1,14 @@
+cmake_minimum_required(VERSION 3.20)
+project(semester_planner LANGUAGES CXX)
+
+add_library(semester_planner STATIC
+    src/event.cpp
+)
+
+target_compile_features(semester_planner PRIVATE cxx_std_20)
+set_target_properties(semester_planner PROPERTIES CXX_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(semester_planner PRIVATE /W4 /utf-8 /permissive-)
+else()
+    target_compile_options(semester_planner PRIVATE -Wall -Wextra -Wpedantic)
+endif()
